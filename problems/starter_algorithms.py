@@ -1,5 +1,5 @@
 """
-ALGORITHMS & DATA STRUCTURES  --  fill in, then run:  python run_tests.py
+ALGORITHMS & DATA STRUCTURES: fill in, then run  python run_tests.py
 
 Aim for the target complexity in the docstring, not just a correct answer --
 that's usually what the hidden performance test cases check.

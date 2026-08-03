@@ -8,7 +8,7 @@ STATEMENTS = {
 
 ("numpy", "minmax_normalize"): """
 You're building features for a credit-scoring model. Account balances run from
-pocket change to many millions — fed in raw, the huge values drown out
+pocket change to many millions, fed in raw, the huge values drown out
 everything else. The classic fix is to squash every feature onto the same
 0-to-1 scale first.
 
@@ -21,7 +21,7 @@ everything else. The classic fix is to squash every feature onto the same
 ```
 
 **Watch out.**
-- If every value is equal, the range is 0 — return **all zeros** of the same
+- If every value is equal, the range is 0, return **all zeros** of the same
   shape instead of dividing by zero.
 - No Python loops; do it with array operations.
 """,
@@ -43,7 +43,7 @@ scores = [3, 1, 4, 1, 5],  k = 2
 **Watch out.**
 - On tied values, prefer the **smaller index** (a stable sort on the negated
   array does this for free).
-- List of Python ints — not a numpy array.
+- List of Python ints, not a numpy array.
 """,
 
 ("numpy", "standardize"): """
@@ -66,11 +66,11 @@ standard deviation (`ddof=0`, divide by n). Return a float numpy array.
 ("numpy", "pairwise_euclidean"): """
 You're segmenting customers. Every customer is a point in feature space, and
 you need the distance from each of your n customers to each of m cluster
-centres — an n × m grid of distances, computed all at once.
+centres, an n × m grid of distances, computed all at once.
 
 **Task.** A has shape (n, d), B has shape (m, d). Return an **(n, m) float
 array** where `result[i, j]` is the Euclidean distance between row i of A and
-row j of B. Use **broadcasting** — no explicit loops.
+row j of B. Use **broadcasting**, no explicit loops.
 
 **Example.**
 ```text
@@ -86,7 +86,7 @@ last axis, sqrt.
 ("numpy", "row_normalize"): """
 Each row of your matrix is one customer's spending split across categories
 (groceries, fuel, school fees...). To compare customers you want **shares**,
-not amounts — every row should sum to 1.
+not amounts, every row should sum to 1.
 
 **Task.** Divide each row of a 2-D array by that row's sum. Return a float
 numpy array.
@@ -99,12 +99,12 @@ numpy array.
 ```
 
 **Watch out.**
-- A customer with no spending (row sums to 0) must stay **all zeros** — no
+- A customer with no spending (row sums to 0) must stay **all zeros**, no
   NaNs. `np.divide(..., out=..., where=...)` handles this cleanly.
 """,
 
 ("numpy", "moving_average"): """
-Daily branch transaction volumes are noisy — payday spikes, weekend dips. To
+Daily branch transaction volumes are noisy, payday spikes, weekend dips. To
 see the trend, ops asks for a smoothed series: the average of each window of w
 consecutive days.
 
@@ -119,12 +119,12 @@ cumsum trick). Return a float numpy array.
 ```
 
 **Watch out.**
-- No partial windows at the edges — the result is *shorter* than the input.
+- No partial windows at the edges, the result is *shorter* than the input.
 """,
 
 ("numpy", "softmax"): """
 Your model scored one customer against three products: `[2.1, 0.3, 5.6]`.
-The business wants those as probabilities that sum to 1 — "78% likely to take
+The business wants those as probabilities that sum to 1, "78% likely to take
 the personal loan". That's softmax. The catch: `np.exp(1000)` overflows to
 infinity, so the naive formula explodes on big scores.
 
@@ -138,7 +138,7 @@ numpy array (it should sum to 1).
 ```
 
 **Watch out.**
-- Your code must survive `[1000.0, 1000.0, 999.0]` without overflow — that's
+- Your code must survive `[1000.0, 1000.0, 999.0]` without overflow, that's
   exactly what the second test case checks.
 """,
 
@@ -160,11 +160,11 @@ numpy array. Every column has at least one real value.
 ```
 
 **Watch out.**
-- Don't mutate the input in place — work on a copy.
+- Don't mutate the input in place, work on a copy.
 """,
 
 ("numpy", "iqr_outlier_mask"): """
-A handful of transactions are 100x bigger than everything else — data-entry
+A handful of transactions are 100x bigger than everything else, data-entry
 errors or genuine whales, either way they'll wreck your averages. The box-plot
 rule flags them: anything beyond 1.5 IQRs outside the middle 50% is suspect.
 
@@ -182,7 +182,7 @@ flag values `< q1 - 1.5*IQR` or `> q3 + 1.5*IQR`.
 """,
 
 ("numpy", "pct_returns"): """
-You track a portfolio's daily value. Risk reporting doesn't want the values —
+You track a portfolio's daily value. Risk reporting doesn't want the values,
 it wants the day-to-day **percentage returns**: up 10%, down 10%.
 
 **Task.** From a 1-D price series, compute simple returns:
@@ -204,7 +204,7 @@ element shorter** than the input. Return a float numpy array.
 ("stats", "mean_and_pop_std"): """
 Before any modelling, you profile a column: what's the typical value, and how
 much does it wobble? Interviewers love making you compute these without
-leaning on defaults — numpy and pandas disagree about std, and they want to
+leaning on defaults, numpy and pandas disagree about std, and they want to
 know you know why.
 
 **Task.** Return `(mean, population_std)` of a list of numbers as a **tuple of
@@ -216,14 +216,14 @@ floats**. Population std divides by n (`ddof=0`).
 ```
 
 **Watch out.**
-- Plain Python floats in a tuple — not numpy scalars in an array.
+- Plain Python floats in a tuple, not numpy scalars in an array.
 """,
 
 ("stats", "bayes_posterior"): """
 Your fraud model flags a transaction. The model catches 99% of fraud
-(sensitivity) and clears 95% of legit payments (specificity) — but only 0.5%
+(sensitivity) and clears 95% of legit payments (specificity), but only 0.5%
 of transactions are fraud. So: given the flag, what's the chance it's really
-fraud? (Spoiler: far lower than 99% — that's the whole point of the question.)
+fraud? (Spoiler: far lower than 99%, that's the whole point of the question.)
 
 **Task.** Return `P(disease | positive)` via Bayes' theorem, as a float:
 ```text
@@ -243,7 +243,7 @@ prevalence=0.005, sensitivity=0.99, specificity=0.95  ->  ~0.0904
 
 ("stats", "estimate_sum_prob"): """
 Sometimes the fastest way to get a probability is to just simulate it a
-million times — the Monte-Carlo approach behind credit-portfolio loss
+million times, the Monte-Carlo approach behind credit-portfolio loss
 simulations. Warm up on dice: what's the chance two fair dice sum to 7?
 
 **Task.** Estimate `P(two dice sum to target)` by simulation. Follow this
@@ -265,7 +265,7 @@ target=7, n_trials=200_000, seed=0  ->  ~0.1667  (true value 6/36)
 
 ("stats", "pearson_corr"): """
 Does balance move with income? Correlation is the first number anyone asks
-for — and the interviewer wants it **from scratch**, not `np.corrcoef`, to see
+for, and the interviewer wants it **from scratch**, not `np.corrcoef`, to see
 that you know what's inside.
 
 **Task.** Compute the Pearson correlation between equal-length x and y:
@@ -278,7 +278,7 @@ x=[1,2,3],   y=[3,2,1]    ->  -1.0    # perfectly opposed
 ```
 
 **Watch out.**
-- If either series has zero variance the formula divides by zero — return
+- If either series has zero variance the formula divides by zero, return
   **0.0** instead.
 """,
 
@@ -314,7 +314,7 @@ xs=[2,4,4,4,5,5,7,9], z=1.96  ->  (3.518, 6.482)
 ```
 
 **Watch out.**
-- `ddof=1` here (a *sample*), unlike the population-std problems above —
+- `ddof=1` here (a *sample*), unlike the population-std problems above,
   mixing these up is the classic slip.
 """,
 
@@ -354,7 +354,7 @@ x=[1,2,3,4], y=[2,4,6,8]  ->  2.5
 ```
 
 **Watch out.**
-- Divide by n (population), not n-1 — `np.cov` defaults to n-1, which is why
+- Divide by n (population), not n-1, `np.cov` defaults to n-1, which is why
   you're asked not to use it.
 """,
 
@@ -378,7 +378,7 @@ xs=[2,4,4,4,5,5,7,9], mu0=4.0  ->  ~1.32
 ("stats", "binomial_pmf"): """
 You hold 10 small loans, each with a 10% chance of default, independent of
 each other. Finance asks: what's the probability **exactly 2** default? That's
-the binomial distribution — the backbone of simple portfolio-loss math.
+the binomial distribution, the backbone of simple portfolio-loss math.
 
 **Task.** Compute `P(X = k)` for `X ~ Binomial(n, p)` from scratch:
 `C(n, k) * p^k * (1-p)^(n-k)`. `math.comb` is allowed. Return a float.
@@ -416,7 +416,7 @@ where `abs_uplift = rate_b - rate_a` and `rel_uplift = abs_uplift / rate_a`.
 
 ("stats", "iqr_bounds"): """
 Same box-plot logic as the numpy masking problem, but this time you're
-publishing the **fences themselves** — the thresholds a data-quality job will
+publishing the **fences themselves**, the thresholds a data-quality job will
 use to flag suspect transaction amounts from now on.
 
 **Task.** Return `(lower, upper)` as floats, where

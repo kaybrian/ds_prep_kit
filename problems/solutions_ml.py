@@ -1,4 +1,4 @@
-"""Reference solutions — machine learning primitives (pure numpy).
+"""Reference solutions: machine learning primitives (pure numpy).
 
 These are the from-scratch building blocks assessments love to probe:
 metrics, losses, splits, scaling. Peek only after trying the starter.

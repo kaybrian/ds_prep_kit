@@ -8,7 +8,7 @@ it's two ledger entries that together make that amount. Which two?
 This is the most-asked interview question on the planet, and it's really a
 question about **hash maps**.
 
-**Task.** Given a list and a target, return `[i, j]` (i < j) — the indices of
+**Task.** Given a list and a target, return `[i, j]` (i < j), the indices of
 the two values summing to target. Exactly one solution exists. Aim for
 **O(n)**: one pass, storing seen values in a dict.
 
@@ -25,7 +25,7 @@ nums=[3, 2, 4],      target=6  ->  [1, 2]     # 2 + 4  (not 3+3!)
 
 ("algorithms", "most_frequent"): """
 Which product code appears most often in this batch of transactions? And if
-two tie — pick a deterministic winner, because "either" is not an answer a
+two tie, pick a deterministic winner, because "either" is not an answer a
 grader accepts.
 
 **Task.** Return the most frequent element; on a tie return the **smallest**
@@ -43,7 +43,7 @@ elements holding it.
 
 ("algorithms", "max_window_sum"): """
 Ops asks: which 3-day stretch had the highest total transaction volume? Naive
-answer: recompute each window's sum — O(n·k). The sliding window does it in
+answer: recompute each window's sum, O(n·k). The sliding window does it in
 one pass: add the entering day, drop the leaving one.
 
 **Task.** Maximum sum of any contiguous subarray of length **exactly k**.
@@ -59,7 +59,7 @@ nums=[2, 1, 5, 1, 3, 2], k=3  ->  9      # window [5, 1, 3]
 """,
 
 ("algorithms", "max_subarray"): """
-Daily P&L swings positive and negative. What was the best run — the contiguous
+Daily P&L swings positive and negative. What was the best run, the contiguous
 stretch of days with the highest total? This is Kadane's algorithm, the
 classic "keep the running sum unless starting fresh beats it" trick.
 
@@ -87,7 +87,7 @@ exactly the same letters, rearranged?
 ("rat", "car")        ->  False
 ```
 
-**Hint.** Compare character counts — `Counter(s) == Counter(p)` — or compare
+**Hint.** Compare character counts, `Counter(s) == Counter(p)`, or compare
 `sorted(s)` to `sorted(p)`.
 """,
 
@@ -107,12 +107,12 @@ arr=[1, 3, 5],       target=4  ->  -1
 
 **Watch out.**
 - The classic off-by-one: loop `while lo <= hi`, and move `lo = mid + 1` /
-  `hi = mid - 1` — never just `mid`.
+  `hi = mid - 1`, never just `mid`.
 """,
 
 ("algorithms", "merge_intervals"): """
 Each system-outage window is logged as `[start, end]`, and the windows
-overlap. Compliance wants the actual downtime periods — overlaps merged.
+overlap. Compliance wants the actual downtime periods, overlaps merged.
 
 **Task.** Merge overlapping intervals. Return the merged, non-overlapping
 intervals sorted by start, each as a `[start, end]` list.
@@ -132,7 +132,7 @@ The warm-up dynamic-programming question: Fibonacci, but they're watching
 *how* you compute it. The naive recursion is exponential; the DP insight is
 that you only ever need the last two values.
 
-**Task.** Return the nth Fibonacci number, `fib(0)=0, fib(1)=1`, iteratively —
+**Task.** Return the nth Fibonacci number, `fib(0)=0, fib(1)=1`, iteratively,
 O(n) time, **O(1) space**.
 
 **Example.**
@@ -146,7 +146,7 @@ fib_dp(0)   ->  0
 """,
 
 ("algorithms", "valid_parentheses"): """
-You're validating expressions before they hit the rules engine — every
+You're validating expressions before they hit the rules engine, every
 bracket that opens must close, in the right order. One stack, one pass.
 
 **Task.** Return `True` iff every `()`, `[]`, `{}` in s closes correctly.
@@ -165,7 +165,7 @@ bracket that opens must close, in the right order. One stack, one pass.
 
 ("algorithms", "product_except_self"): """
 Each element out[i] should be the product of *everything else*. Easy with
-division — but a zero in the data breaks that, so the question bans it.
+division, but a zero in the data breaks that, so the question bans it.
 The two-pass prefix/suffix trick is the expected answer.
 
 **Task.** Return a list where `out[i]` = product of all elements except
@@ -196,8 +196,8 @@ element keeping its relative order. O(n).
 """,
 
 ("algorithms", "missing_number"): """
-The batch export was supposed to contain record IDs 0 through n — one file
-each — but one is missing. Find it without sorting anything.
+The batch export was supposed to contain record IDs 0 through n, one file
+each, but one is missing. Find it without sorting anything.
 
 **Task.** `nums` holds n distinct numbers from 0..n with exactly one missing;
 return it. O(n) time, **O(1) extra space** (sum formula or XOR).
@@ -228,7 +228,7 @@ where processing diverged. Find it fast.
 
 ("algorithms", "group_anagrams"): """
 Cleaning merchant names, you notice clusters that are letter-for-letter
-rearrangements of each other. Group them — with deterministic output, because
+rearrangements of each other. Group them, with deterministic output, because
 graders don't accept "any order".
 
 **Task.** Group words that are anagrams. Sort the words **inside** each group,
@@ -240,13 +240,13 @@ and sort the groups by their first word. Return a list of lists.
 ->  [["ate","eat","tea"], ["bat"], ["nat","tan"]]
 ```
 
-**Hint.** The canonical key for a word is `"".join(sorted(word))` — anagrams
+**Hint.** The canonical key for a word is `"".join(sorted(word))`, anagrams
 share it. Bucket by key in a dict.
 """,
 
 ("algorithms", "longest_consecutive"): """
 Customer activity days are logged as unordered integers. Retention wants the
-longest **streak** — consecutive days of activity — and the dataset is too big
+longest **streak**, consecutive days of activity, and the dataset is too big
 to sort (that's the story; the real point is the O(n) set trick).
 
 **Task.** Length of the longest run of consecutive integers. **O(n)** using a
@@ -259,13 +259,13 @@ present).
 ```
 
 **Watch out.**
-- If you count from *every* element instead of run-starts, you're O(n²) — the
+- If you count from *every* element instead of run-starts, you're O(n²), the
   exact trap this question sets.
 """,
 
 ("algorithms", "climbing_stairs"): """
 A process can advance in steps of 1 or 2. How many distinct paths reach step
-n? Count a few by hand and a familiar pattern appears — this is the gateway
+n? Count a few by hand and a familiar pattern appears, this is the gateway
 dynamic-programming question.
 
 **Task.** Return the number of distinct ways to climb n stairs taking 1 or 2
@@ -282,7 +282,7 @@ n=5  ->  8
 
 ("algorithms", "min_coins"): """
 The till holds notes of fixed denominations and you owe a customer exact
-change. Fewest notes possible — and greedy fails here (try coins {1, 3, 4}
+change. Fewest notes possible, and greedy fails here (try coins {1, 3, 4}
 for amount 6: greedy says 4+1+1, the answer is 3+3). That's why this is a
 **DP** question.
 
@@ -301,7 +301,7 @@ coins=[2],       amount=3   ->  -1
 
 ("algorithms", "rotate_array"): """
 The scheduler's day queue wrapped around: the last k entries actually belong
-at the front. Rotate the list right by k — where k might be bigger than the
+at the front. Rotate the list right by k, where k might be bigger than the
 list itself.
 
 **Task.** Return the list rotated **right** by k steps.
@@ -312,13 +312,13 @@ list itself.
 ```
 
 **Watch out.**
-- `k %= len(nums)` first — k can exceed the length, and k=0 must return the
+- `k %= len(nums)` first, k can exceed the length, and k=0 must return the
   list unchanged. Slicing does the rest: `nums[-k:] + nums[:-k]`.
 """,
 
 ("algorithms", "top_k_frequent"): """
 Support wants the k most common complaint codes this month, most common
-first — with ties broken deterministically so the report is stable
+first, with ties broken deterministically so the report is stable
 week to week.
 
 **Task.** Return the k most frequent elements, most frequent first; break
@@ -335,7 +335,7 @@ frequency ties by preferring the **smaller** element.
 
 ("algorithms", "compress_string"): """
 You're archiving long status strings full of repeated characters. Run-length
-encoding shrinks them — but only publish the encoded form when it's actually
+encoding shrinks them, but only publish the encoded form when it's actually
 smaller.
 
 **Task.** Run-length encode: `"aabcccccaaa" -> "a2b1c5a3"`. If the encoding
@@ -348,7 +348,7 @@ is **not strictly shorter**, return the original string unchanged.
 ```
 
 **Watch out.**
-- Compare lengths at the end — the early-exit is part of the spec.
+- Compare lengths at the end, the early-exit is part of the spec.
 - Empty string returns empty.
 """,
 }

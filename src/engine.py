@@ -1,12 +1,12 @@
 """
-Core engine for the web app: builds the problem registry from the existing
-starter/solutions files and grades submissions against the same test cases
-run_tests.py uses.
+Core engine for the web app: builds the problem registry from the starter
+and solutions files and grades submissions against the same test cases the
+command line runner uses.
 
-Also runnable as a CLI (used by app.py so user code runs in an isolated,
-timeout-able subprocess):
+Also runnable as a module, which is how app.py grades Python code in an
+isolated subprocess with a timeout:
 
-    python app_core.py grade_py <domain> <fn_name>   # code on stdin -> JSON on stdout
+    python -m src.engine grade_py <domain> <fn_name>   # code on stdin, JSON on stdout
 """
 
 import importlib
@@ -21,18 +21,11 @@ import textwrap
 import traceback
 import contextlib
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SQL_DIR = os.path.join(HERE, "sql")
-PROGRESS_PATH = os.path.join(HERE, ".progress.json")
-
-for p in (HERE, SQL_DIR):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+from . import ROOT, SQL_DIR
+from . import grader as RT
 
 
-# --------------------------------------------------------------------------- #
-# Problem registry                                                             #
-# --------------------------------------------------------------------------- #
+# Problem registry
 
 DOMAINS = [
     ("numpy", "NumPy"),
@@ -44,8 +37,8 @@ DOMAINS = [
 ]
 
 SQL_SETS = [
-    ("sql_general", "SQL — General", "sql_runner", "my_queries", "MY_QUERIES", "schema.sql"),
-    ("sql_banking", "SQL — Banking", "banking_runner", "banking_queries", "BANKING_QUERIES", "banking_schema.sql"),
+    ("sql_general", "SQL: General", "sql_runner", "my_queries", "MY_QUERIES", "schema.sql"),
+    ("sql_banking", "SQL: Banking", "banking_runner", "banking_queries", "BANKING_QUERIES", "banking_schema.sql"),
 ]
 
 SECTIONS = [(d, label, "python") for d, label in DOMAINS] + \
@@ -53,7 +46,7 @@ SECTIONS = [(d, label, "python") for d, label in DOMAINS] + \
 
 
 def _parse_problems_md():
-    """Pull the full q1..q10 statements out of sql/problems.md."""
+    """Pull the full q1..qN statements out of sql/problems.md."""
     path = os.path.join(SQL_DIR, "problems.md")
     out = {}
     if not os.path.exists(path):
@@ -66,10 +59,8 @@ def _parse_problems_md():
 
 def build_registry():
     """Return an ordered list of problem dicts (pure data, no callables)."""
-    import run_tests as RT
-
     try:
-        from stories import STATEMENTS as RICH
+        from .stories import STATEMENTS as RICH
     except Exception:
         RICH = {}
 
@@ -94,7 +85,7 @@ def build_registry():
                 "statement": rich or inspect.getdoc(f) or "",
                 "rich": bool(rich),
                 "stub": (f"def {fn}{sig}:\n"
-                         "    # your code here — rename the function if you like,\n"
+                         "    # your code here. rename the function if you like,\n"
                          "    # only the returned results are graded\n"
                          "    raise NotImplementedError\n"),
                 "n_cases": counts[fn],
@@ -114,7 +105,7 @@ def build_registry():
                 "kind": "sql",
                 "section": set_id,
                 "section_label": label,
-                "title": f"{qid} — {runner.PROMPTS[qid]}",
+                "title": f"{qid}: {runner.PROMPTS[qid]}",
                 "statement": statement,
                 "rich": bool(rich),
                 "stub": prefill.get(qid) or f"-- {runner.PROMPTS[qid]}\n-- write your query here\n",
@@ -126,8 +117,9 @@ def build_registry():
 
 
 def _existing_sql_answers(set_id):
-    """If the user already wrote queries in my_queries.py / banking_queries.py,
-    surface them as the editor prefill so no work is lost."""
+    """If the user already wrote queries in my_queries.py or
+    banking_queries.py, surface them as the editor prefill so no work is
+    lost."""
     for sid, _, _, mod_name, var_name, _ in SQL_SETS:
         if sid == set_id:
             try:
@@ -151,9 +143,7 @@ def get_solution(problem):
     return ""
 
 
-# --------------------------------------------------------------------------- #
-# Grading — Python (run as a subprocess from app.py)                           #
-# --------------------------------------------------------------------------- #
+# Grading Python submissions (run as a subprocess from app.py)
 
 def _preview(x, n=800):
     s = repr(x)
@@ -202,16 +192,15 @@ def _run_cases(fn, case_specs, values_match, captured):
 
 
 def grade_python(domain, fn_name, code):
-    """Grade a submission on RESULTS, not names.
+    """Grade a submission on results, not names.
 
     The user's code is exec'd, then every function it defines is a candidate;
-    the one whose outputs best match the reference answers is graded (a
-    function named `fn_name` is tried first, but any name works).
+    the one whose outputs best match the reference answers is graded. A
+    function named `fn_name` is tried first, but any name works.
     Returns (cases, stdout, graded_fn).
     """
     import numpy as np
     import pandas as pd
-    import run_tests as RT
 
     sol = importlib.import_module(f"solutions_{domain}")
     captured = io.StringIO()
@@ -236,8 +225,8 @@ def grade_python(domain, fn_name, code):
                            getattr(sol, name)(*make_args()), atol))
     n_args = len(case_specs[0][1]())
 
-    # Candidates: every function DEFINED BY the submission (imports excluded),
-    # exact-name match first, then most-recently-defined first.
+    # Candidates: every function defined by the submission (imports excluded),
+    # exact name match first, then most recently defined first.
     defined = [(k, v) for k, v in ns.items()
                if callable(v) and getattr(v, "__module__", None) == "submission"
                and not k.startswith("_")]
@@ -248,8 +237,8 @@ def grade_python(domain, fn_name, code):
 
     if not candidates:
         return ([{"label": "your code", "status": "ERROR",
-                  "error": f"No function taking {n_args} argument(s) found — "
-                           "define one (any name works; results are what's graded)."}],
+                  "error": f"No function taking {n_args} argument(s) found. "
+                           "Define one (any name works; results are what's graded)."}],
                 captured.getvalue(), None)
 
     best = None   # (n_pass, n_attempted, cases, name)
@@ -264,9 +253,7 @@ def grade_python(domain, fn_name, code):
     return best[2], captured.getvalue(), best[3]
 
 
-# --------------------------------------------------------------------------- #
-# Grading — SQL (safe to run in-process)                                       #
-# --------------------------------------------------------------------------- #
+# Grading SQL (safe to run in process)
 
 def _build_db(schema_file):
     conn = sqlite3.connect(":memory:", check_same_thread=False)
@@ -283,7 +270,8 @@ def _sql_set(set_id):
 
 
 def run_sql(set_id, query):
-    """Run an arbitrary query against the set's sandbox. -> (cols, rows) or raises."""
+    """Run an arbitrary query against the set's sandbox. Returns (cols, rows)
+    or raises."""
     _, _, _, _, _, schema_file = _sql_set(set_id)
     conn = _build_db(schema_file)
     try:
@@ -295,7 +283,7 @@ def run_sql(set_id, query):
 
 
 def schema_tables(set_id):
-    """-> list of (table_name, cols, rows) for the sandbox database."""
+    """Return a list of (table_name, cols, rows) for the sandbox database."""
     _, _, _, _, _, schema_file = _sql_set(set_id)
     conn = _build_db(schema_file)
     try:
@@ -311,7 +299,7 @@ def schema_tables(set_id):
 
 
 def grade_sql(set_id, qid, query):
-    """-> dict with status / expected / got, ready for the UI."""
+    """Return a dict with status / expected / got, ready for the UI."""
     _, _, runner_mod, _, _, schema_file = _sql_set(set_id)
     runner = importlib.import_module(runner_mod)
     sol_sql, order_sensitive = runner.SOLUTIONS[qid]
@@ -336,26 +324,7 @@ def grade_sql(set_id, qid, query):
         conn.close()
 
 
-# --------------------------------------------------------------------------- #
-# Progress persistence                                                         #
-# --------------------------------------------------------------------------- #
-
-def load_progress():
-    try:
-        with open(PROGRESS_PATH) as f:
-            return json.load(f)
-    except Exception:
-        return {}
-
-
-def save_progress(progress):
-    with open(PROGRESS_PATH, "w") as f:
-        json.dump(progress, f, indent=1)
-
-
-# --------------------------------------------------------------------------- #
-# CLI (subprocess entry point for isolated python grading)                     #
-# --------------------------------------------------------------------------- #
+# Subprocess entry point for isolated Python grading
 
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "grade_py":
@@ -363,6 +332,6 @@ if __name__ == "__main__":
         cases, stdout, graded_fn = grade_python(sys.argv[2], sys.argv[3], code)
         print(json.dumps({"cases": cases, "stdout": stdout, "graded_fn": graded_fn}))
     else:
-        print("usage: python app_core.py grade_py <domain> <fn_name>  (code on stdin)",
+        print("usage: python -m src.engine grade_py <domain> <fn_name>  (code on stdin)",
               file=sys.stderr)
         sys.exit(1)

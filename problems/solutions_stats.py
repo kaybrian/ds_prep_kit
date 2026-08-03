@@ -1,4 +1,4 @@
-"""Reference solutions — stats & probability. Peek only after trying the starter."""
+"""Reference solutions: stats & probability. Peek only after trying the starter."""
 
 import numpy as np
 

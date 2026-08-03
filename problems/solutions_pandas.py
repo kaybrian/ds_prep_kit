@@ -1,4 +1,4 @@
-"""Reference solutions — pandas. Peek only after you've tried the starter."""
+"""Reference solutions: pandas. Peek only after you've tried the starter."""
 
 import numpy as np
 import pandas as pd

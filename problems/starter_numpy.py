@@ -1,5 +1,5 @@
 """
-NUMPY  --  fill in each function, then run:  python run_tests.py
+NUMPY: fill in each function, then run  python run_tests.py
 
 Rules of thumb the graders reward: vectorise (no Python loops over elements),
 guard divide-by-zero, and return the exact type asked for.
@@ -56,7 +56,7 @@ def row_normalize(M):
 
 
 def moving_average(a, w):
-    """Moving average with window w over a 1-D array — VALID windows only,
+    """Moving average with window w over a 1-D array, VALID windows only,
     so the result has length len(a) - w + 1. Vectorise (np.convolve or
     cumsum trick), no Python loops. Return a float numpy array.
     Example: [1, 2, 3, 4, 5], w=3 -> [2.0, 3.0, 4.0]

@@ -8,7 +8,7 @@ STATEMENTS = {
 
 ("ml", "confusion_counts"): """
 Your churn model made its calls; reality came in a month later. Every
-evaluation metric you'll ever quote starts from the same four numbers — count
+evaluation metric you'll ever quote starts from the same four numbers, count
 them yourself once and precision/recall stop being abstract.
 
 **Task.** Binary labels (0/1). Return
@@ -21,11 +21,11 @@ y_true=[1,0,1,1], y_pred=[1,0,0,1]  ->  {"tp":2, "tn":1, "fp":0, "fn":1}
 
 **Watch out.**
 - tp = predicted 1 AND actually 1; fp = predicted 1 but actually 0. Write the
-  four conditions out — don't guess.
+  four conditions out, don't guess.
 """,
 
 ("ml", "classification_metrics"): """
-"The model is 94% accurate!" — on a dataset where 94% of customers don't
+"The model is 94% accurate!", on a dataset where 94% of customers don't
 churn, that's what predicting *nobody churns* scores. This problem makes you
 compute the numbers that actually matter, guarding every division.
 
@@ -44,7 +44,7 @@ y_true=[1,0,1,1,0,0,1,0], y_pred=[1,0,0,1,1,0,1,0]
 ```
 
 **Watch out.**
-- Every denominator can be zero — return **0.0** for that metric, don't crash.
+- Every denominator can be zero, return **0.0** for that metric, don't crash.
 """,
 
 ("ml", "regression_metrics"): """
@@ -67,7 +67,7 @@ y_true=[3, -0.5, 2, 7], y_pred=[2.5, 0.0, 2, 8]
 
 ("ml", "sigmoid"): """
 Logistic regression's output layer: squash any score into (0, 1). The naive
-`1/(1+exp(-z))` overflows when z is a large negative number — and interviewers
+`1/(1+exp(-z))` overflows when z is a large negative number, and interviewers
 know it.
 
 **Task.** Numerically stable sigmoid, elementwise over an array. Return a
@@ -85,7 +85,7 @@ float numpy array.
 
 ("ml", "binary_cross_entropy"): """
 The loss your churn model actually minimises. It rewards confident-and-right,
-and *brutally* punishes confident-and-wrong — `log(0)` is negative infinity,
+and *brutally* punishes confident-and-wrong, `log(0)` is negative infinity,
 which is why the clip matters.
 
 **Task.** Mean binary cross-entropy as a float:
@@ -102,7 +102,7 @@ y=[1, 0, 1], p=[0.9, 0.1, 0.8]  ->  0.145
 """,
 
 ("ml", "standardize_train_test"): """
-You scale features before training — but if the scaler ever *sees* the test
+You scale features before training, but if the scaler ever *sees* the test
 set, you've leaked the future into the model. Assessments test this constantly
 because production incidents come from exactly this mistake.
 
@@ -122,7 +122,7 @@ train=[0, 10], test=[5, 20]
 
 ("ml", "train_test_split_idx"): """
 Before sklearn there was a permutation and a slice. Reproduce the split
-exactly — seeded, shuffled, then sorted — so the grader (and your future
+exactly, seeded, shuffled, then sorted, so the grader (and your future
 self) gets identical folds every run.
 
 **Task.** Return `(train_idx, test_idx)` as numpy arrays. Follow **exactly**:
@@ -143,7 +143,7 @@ n=10, test_frac=0.3, seed=42  ->  train has 7 indices, test has 3,
 
 ("ml", "kfold_indices"): """
 Five-fold cross-validation by hand: carve 0..n-1 into k contiguous test
-blocks, everything else trains. The fiddly part — and the part being tested —
+blocks, everything else trains. The fiddly part, and the part being tested,
 is what happens when n doesn't divide evenly.
 
 **Task.** Return a list of k `(train_idx, test_idx)` tuples over 0..n-1,
@@ -176,7 +176,7 @@ a=[1, 0, 1], b=[0, 1, 1]  ->  0.5
 """,
 
 ("ml", "one_hot"): """
-Your model can't eat "segment = 2" as a number — segment 2 isn't "twice"
+Your model can't eat "segment = 2" as a number, segment 2 isn't "twice"
 segment 1. One-hot encoding gives each class its own column.
 
 **Task.** One-hot encode integer labels (0..n_classes-1) into an
@@ -198,7 +198,7 @@ labels=[0, 2, 1, 2], n_classes=3
 
 ("ml", "gini_impurity"): """
 A decision tree is choosing where to split "defaulted vs didn't". It scores
-each candidate split by how *mixed* the resulting nodes are — and Gini
+each candidate split by how *mixed* the resulting nodes are, and Gini
 impurity is that score.
 
 **Task.** Gini impurity of a label list: `1 - sum(p_c²)` over classes, as a
@@ -214,7 +214,7 @@ float. 0 means the node is pure.
 """,
 
 ("ml", "entropy"): """
-The other node-impurity score — information theory's version. How many bits
+The other node-impurity score, information theory's version. How many bits
 of surprise are in this node's labels?
 
 **Task.** Shannon entropy in **bits** (log base 2):
@@ -227,11 +227,11 @@ of surprise are in this node's labels?
 ```
 
 **Watch out.**
-- Only sum over classes that actually appear — that's how you avoid log(0).
+- Only sum over classes that actually appear, that's how you avoid log(0).
 """,
 
 ("ml", "linreg_fit"): """
-Fit a linear regression with nothing but linear algebra — the normal
+Fit a linear regression with nothing but linear algebra, the normal
 equation. This is "do you know what's inside `.fit()`?" as a question.
 
 **Task.** X is (n, d), y is (n,). Prepend a column of ones (the intercept),
@@ -245,7 +245,7 @@ X=[[1],[2],[3]], y=[3, 5, 7]  ->  [1.0, 2.0]     # y = 1 + 2x, exactly
 ```
 
 **Watch out.**
-- Intercept **first** in the returned vector — the grader checks the order.
+- Intercept **first** in the returned vector, the grader checks the order.
 """,
 
 ("ml", "logistic_predict_proba"): """
@@ -265,7 +265,7 @@ X=[[1,2],[0,0]], w=[0.5,-0.25], b=0.1
 
 ("ml", "knn_predict"): """
 The laziest classifier that works: to label a new customer, find the k most
-similar existing customers and take a vote. No training step at all — the
+similar existing customers and take a vote. No training step at all, the
 question is really about distances, ordering, and deterministic tie-breaks.
 
 **Task.** Predict x's label by majority vote of its k nearest training points
@@ -285,7 +285,7 @@ tie-break for free.
 
 ("ml", "mape"): """
 "The forecast is off by 12% on average" lands better in a business review
-than any RMSE. But percentage errors explode when the actual value is zero —
+than any RMSE. But percentage errors explode when the actual value is zero,
 so the spec tells you exactly what to do about it.
 
 **Task.** Mean Absolute Percentage Error in **percent**:
@@ -322,13 +322,13 @@ y=[1,1,1,0,1,0,0,0], scores=[.9,.8,.7,.6,.5,.4,.3,.2]  ->  0.9375
 ```
 
 **Watch out.**
-- The tie handling (average ranks) is the hard 20% — write a helper that
+- The tie handling (average ranks) is the hard 20%, write a helper that
   ranks with ties averaged, or handle runs of equal scores explicitly.
 """,
 
 ("credit", "ks_statistic"): """
 The scorecard world's favourite: walk down the score-sorted list and watch two
-running curves — % of all bads seen so far vs % of all goods seen so far. KS
+running curves, % of all bads seen so far vs % of all goods seen so far. KS
 is the widest gap between them: how cleanly the score separates the
 populations. Banks quote it on every model: "KS of 0.4" is a strong retail
 scorecard.
@@ -344,7 +344,7 @@ y=[1,1,1,0,1,0,0,0], scores=[.9,.8,.7,.6,.5,.4,.3,.2]  ->  0.75
 """,
 
 ("credit", "gini_coefficient"): """
-Same information as AUC, different convention — model-validation teams and
+Same information as AUC, different convention, model-validation teams and
 regulators quote Gini (the "accuracy ratio"). The conversion is one line, and
 knowing it *is* the question.
 
@@ -355,13 +355,13 @@ knowing it *is* the question.
 AUC 0.9375  ->  Gini 0.875
 ```
 
-**Hint.** Call your own `roc_auc` — you already did the hard part.
+**Hint.** Call your own `roc_auc`, you already did the hard part.
 """,
 
 ("credit", "lift_at_top_k"): """
 Marketing can only call 25% of the base. If they call the customers *your
 propensity model* ranks highest, how many times more converters do they reach
-than calling at random? That number — lift — is how response models get
+than calling at random? That number, lift, is how response models get
 judged.
 
 **Task.** Rank by score descending, take the top `k = round(k_frac * n)` rows
@@ -390,7 +390,7 @@ dist_bad  = bads_in_cat  / total_bads
 WOE       = ln(dist_good / dist_bad)
 IV_part   = (dist_good - dist_bad) * WOE
 ```
-Return `(woe_dict, iv)` — category → WOE, and the summed IV. Every category
+Return `(woe_dict, iv)`, category → WOE, and the summed IV. Every category
 has at least one good and one bad.
 
 **Example.**
@@ -399,7 +399,7 @@ grades A,B,C with defaults -> {"A": 0.45, "B": -0.22, ...}, iv ≈ 0.08
 ```
 
 **Watch out.**
-- Goods are y==0, bads are y==1 — flipping them negates every WOE.
+- Goods are y==0, bads are y==1, flipping them negates every WOE.
 """,
 
 ("credit", "threshold_metrics"): """
@@ -420,7 +420,7 @@ y=[1,1,1,0,1,0,0,0], probs=[.9,.8,.7,.6,.5,.4,.3,.2], threshold=0.55
 ```
 
 **Watch out.**
-- `>=` at the threshold, not `>` — one boundary customer changes the numbers.
+- `>=` at the threshold, not `>`, one boundary customer changes the numbers.
 """,
 
 ("credit", "class_weights"): """
@@ -440,7 +440,7 @@ y=[0, 0, 0, 1]  ->  {0: 0.667, 1: 2.0}
 """,
 
 ("credit", "psi"): """
-Your scorecard was built on 2022 applicants. It's 2024 — are today's
+Your scorecard was built on 2022 applicants. It's 2024, are today's
 applicants even the same population? PSI is the drift alarm every model
 monitoring report runs on score bands (rule of thumb: < 0.1 fine, 0.1–0.25
 watch, > 0.25 investigate).
@@ -459,7 +459,7 @@ expected=[100,100,100], actual=[90,100,110]  ->  ~0.0067    # stable
 ("credit", "expected_loss"): """
 The Basel trinity. For each loan: how likely is default (PD), how much of the
 exposure is lost if it happens (LGD), and how much is at stake (EAD)?
-Multiply, then sum across the book — that's the expected loss the bank
+Multiply, then sum across the book, that's the expected loss the bank
 provisions for.
 
 **Task.** Inputs are equal-length arrays (one entry per loan). Return
@@ -474,7 +474,7 @@ pd=[0.02, 0.10], lgd=[0.5, 0.4], ead=[10_000, 5_000]
 
 ("credit", "brier_score"): """
 AUC tells you the *ranking* is good; it says nothing about whether "20% PD"
-actually means 20%. The Brier score checks calibration — mean squared distance
+actually means 20%. The Brier score checks calibration, mean squared distance
 between predicted probabilities and what actually happened. Lower is better.
 
 **Task.** `mean((prob - y)²)` as a float.
@@ -486,11 +486,11 @@ y=[1,0,1,0], probs=[0.9, 0.2, 0.7, 0.4]
 ```
 
 **Watch out.**
-- It's `(p - y)²` with y as 0/1 numbers — no thresholding anywhere.
+- It's `(p - y)²` with y as 0/1 numbers, no thresholding anywhere.
 """,
 
 ("credit", "scorecard_score"): """
-Customers don't see probabilities — they see "your score is 715". The bridge
+Customers don't see probabilities, they see "your score is 715". The bridge
 is the points-to-double-the-odds (PDO) scaling every real scorecard uses:
 anchor some score to some odds, and add `pdo` points every time the good:bad
 odds double.
@@ -510,14 +510,14 @@ odds = 24 -> score ≈ 578.9       # worse odds than 50:1, so below 600
 ```
 
 **Watch out.**
-- Odds are good:bad — `(1-p)/p`, not `p/(1-p)`. Flip it and high-risk
+- Odds are good:bad, `(1-p)/p`, not `p/(1-p)`. Flip it and high-risk
   customers get *better* scores.
 """,
 
 ("credit", "capture_rate"): """
 The collections team can review the riskiest 25% of accounts. The question
 that decides budget: *what share of all the defaulters does that top slice
-actually contain?* This is the cumulative-gains number — "the top 20% of
+actually contain?* This is the cumulative-gains number, "the top 20% of
 scores captures 60% of the bads".
 
 **Task.** Rank by score descending, take the top `k = round(k_frac * n)` rows

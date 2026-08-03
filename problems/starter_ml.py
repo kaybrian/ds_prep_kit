@@ -1,5 +1,5 @@
 """
-MACHINE LEARNING PRIMITIVES  --  fill in, then run:  python run_tests.py
+MACHINE LEARNING PRIMITIVES: fill in, then run  python run_tests.py
 
 Pure numpy/Python (no sklearn needed). These from-scratch pieces show up
 constantly: build the intuition and the code will follow.
@@ -124,7 +124,7 @@ def linreg_fit(X, y):
 
     Prepend a column of ones for the intercept, then solve
         w = (A^T A)^-1 A^T y      with A = [1 | X]
-    (np.linalg.solve or lstsq — don't invert explicitly if you can help it).
+    (np.linalg.solve or lstsq, don't invert explicitly if you can help it).
     Return w as a float array of length d+1, INTERCEPT FIRST.
     """
     raise NotImplementedError

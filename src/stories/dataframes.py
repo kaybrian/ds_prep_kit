@@ -3,7 +3,7 @@
 STATEMENTS = {
 
 ("pandas", "avg_sales_by_region"): """
-The regional manager wants one line per region — "who's selling, best first" —
+The regional manager wants one line per region, "who's selling, best first",
 from a raw transaction dump.
 
 **Task.** `df` has columns `[region, sales]`. Return a pandas **Series**
@@ -19,12 +19,12 @@ South     200            North    143.3
 ```
 
 **Watch out.**
-- A Series, not a DataFrame — `groupby(...)["sales"].mean()` then sort.
+- A Series, not a DataFrame, `groupby(...)["sales"].mean()` then sort.
 """,
 
 ("pandas", "add_revenue_and_filter"): """
 The products table has price and quantity but nobody computed revenue. Finance
-wants only the big lines — revenue over 1,000 — for review.
+wants only the big lines, revenue over 1,000, for review.
 
 **Task.** `df` has `[item, price, quantity]`. Add a column
 `revenue = price * quantity`, keep only rows with `revenue > 1000`, preserve
@@ -44,7 +44,7 @@ d     250    5
 """,
 
 ("pandas", "fill_missing_with_group_mean"): """
-Income is missing for some customers — but blanket-filling with the overall
+Income is missing for some customers, but blanket-filling with the overall
 average smears Premium and Retail customers together. Fill each hole with the
 mean of the customer's **own segment** instead.
 
@@ -61,7 +61,7 @@ y         20.0           y         20.0
 y         NaN            y         25.0     # mean of y (20, 30)
 ```
 
-**Hint.** `groupby(...).transform(...)` keeps the original shape — that's the
+**Hint.** `groupby(...).transform(...)` keeps the original shape, that's the
 pattern this problem exists to drill.
 """,
 
@@ -85,7 +85,7 @@ Eng    Cid        90           Sales  Dan    80
 """,
 
 ("pandas", "total_spent_per_customer"): """
-Two tables, one question — the everyday join: how much has each customer spent
+Two tables, one question, the everyday join: how much has each customer spent
 with us, biggest spender first?
 
 **Task.** `orders[order_id, customer_id, amount]`,
@@ -99,7 +99,7 @@ descending then name ascending, index reset.
    Bob    300.0
    Cara   100.0
    Alice   75.0
-# Drew never ordered — he doesn't appear
+# Drew never ordered, he doesn't appear
 ```
 
 **Watch out.**
@@ -124,11 +124,11 @@ date        product units        product      A  B
 ```
 
 **Watch out.**
-- `aggfunc="sum"`, `fill_value=0` — duplicate (date, product) pairs must add.
+- `aggfunc="sum"`, `fill_value=0`, duplicate (date, product) pairs must add.
 """,
 
 ("pandas", "rolling_mean_3"): """
-Same smoothing idea as the numpy moving average, but in pandas — and this time
+Same smoothing idea as the numpy moving average, but in pandas, and this time
 the report keeps the early rows, averaging whatever is available so far.
 
 **Task.** `df` has `[day, value]`, already ordered by day. Add a column
@@ -149,7 +149,7 @@ day value        day value rolling3
 """,
 
 ("pandas", "count_by_two_keys"): """
-"Units by region *and* product" — the bread-and-butter two-key rollup that
+"Units by region *and* product", the bread-and-butter two-key rollup that
 turns raw rows into the table people actually read.
 
 **Task.** `df` has `[region, product, units]`. Return a DataFrame
@@ -170,7 +170,7 @@ N      A       5
 """,
 
 ("pandas", "bucket_ages"): """
-The scorecard doesn't take raw age — it takes age *bands*. Cut a numeric
+The scorecard doesn't take raw age, it takes age *bands*. Cut a numeric
 column into labelled buckets, the way every banking dataset does it.
 
 **Task.** `df` has `[age]`. Add a **string** column `bucket`:
@@ -189,7 +189,7 @@ age 17 -> "0-17"    age 18 -> "18-34"    age 50 -> "50+"
 
 **Watch out.**
 - Boundaries are left-inclusive: `pd.cut(..., right=False)`, then
-  `.astype(str)` — the grader wants strings, not categoricals.
+  `.astype(str)`, the grader wants strings, not categoricals.
 """,
 
 ("pandas", "drop_dupes_keep_last"): """
@@ -231,12 +231,12 @@ Ops   Fay       70    1
 ...
 ```
 
-**Hint.** `groupby("dept")["salary"].rank(method="dense", ascending=False)` —
+**Hint.** `groupby("dept")["salary"].rank(method="dense", ascending=False)`,
 then cast to int.
 """,
 
 ("pandas", "share_of_group_total"): """
-Raw units don't tell the story — the North region is just bigger. What each
+Raw units don't tell the story, the North region is just bigger. What each
 row's product contributes **as a share of its own region** is the comparable
 number.
 
@@ -254,17 +254,17 @@ S      A       4     0.5714
 N      A       5     0.625
 ```
 
-**Hint.** This is `transform("sum")` again — the same trick as the group-mean
+**Hint.** This is `transform("sum")` again, the same trick as the group-mean
 fill, in share-of-total costume.
 """,
 
 ("pandas", "flag_customers_without_orders"): """
 Growth wants a re-engagement list: which customers have **never** ordered?
-You could anti-join — or just flag everyone with a boolean and let them
+You could anti-join, or just flag everyone with a boolean and let them
 filter.
 
 **Task.** `orders[order_id, customer_id, amount]`,
-`customers[customer_id, name]`. Return a DataFrame `[name, has_order]` — one
+`customers[customer_id, name]`. Return a DataFrame `[name, has_order]`, one
 row per customer, `has_order` a **bool**. Sort by name ascending, index reset.
 
 **Example.**
@@ -305,7 +305,7 @@ in one pass.
 ("pandas", "melt_wide_sales"): """
 Someone built the sales sheet in Excel: one row per product, one **column**
 per month. Every tool downstream wants it long: one row per (product, month).
-Reshaping wide→long is `melt` — and it's asked about constantly.
+Reshaping wide→long is `melt`, and it's asked about constantly.
 
 **Task.** `df` is `[product, jan, feb, mar]`. Melt to `[product, month,
 sales]`, sort by product then month (alphabetical), reset index.
@@ -321,13 +321,13 @@ B       5   7   11          A       jan   10
 ```
 
 **Watch out.**
-- `id_vars="product"`, `var_name="month"`, `value_name="sales"` — the exact
+- `id_vars="product"`, `var_name="month"`, `value_name="sales"`, the exact
   column names matter to the grader.
 """,
 
 ("pandas", "dept_salary_stats"): """
 One question, three aggregates: per department, the average salary, the
-headcount, and the top salary — with clean column names, in one pass. This is
+headcount, and the top salary, with clean column names, in one pass. This is
 what **named aggregation** is for.
 
 **Task.** `df` has `[dept, employee, salary]`. Return one row per dept:

@@ -1,5 +1,5 @@
 """
-PANDAS  --  fill in each function, then run:  python run_tests.py
+PANDAS: fill in each function, then run  python run_tests.py
 
 Each function receives a fresh DataFrame. Copy before mutating if you add
 columns. Read the required output shape/order carefully -- the grader checks
@@ -132,7 +132,7 @@ def share_of_group_total(df):
 def flag_customers_without_orders(orders, customers):
     """orders[order_id, customer_id, amount] and customers[customer_id, name].
 
-    Return a DataFrame with columns [name, has_order] — one row per customer,
+    Return a DataFrame with columns [name, has_order], one row per customer,
     has_order a bool marking whether they placed at least one order. Sort by
     name ascending, index reset. (A left join + isin both work.)
     """

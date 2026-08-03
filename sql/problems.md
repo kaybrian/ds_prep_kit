@@ -9,9 +9,9 @@ See the data any time with `python sql_runner.py schema`.
 - **employees**(id, name, salary, dept_id → departments.id)
 - **customers**(id, name)
 - **orders**(id, customer_id → customers.id, amount, order_date)
-- **sales**(sale_date, amount) — multiple rows per day
-- **logins**(user_id, login_date) — one row per login event
-- **revenue**(month, amount) — one row per month
+- **sales**(sale_date, amount), multiple rows per day
+- **logins**(user_id, login_date), one row per login event
+- **revenue**(month, amount), one row per month
 
 Grading compares row *values*, so your column aliases don't have to match.
 Row order only matters where the problem says `ORDER BY`.
@@ -65,8 +65,8 @@ salary. Columns: `name, salary`. `ORDER BY salary DESC, name`.
 
 **q13.** For each customer who ordered, return their most recent order.
 Columns: `name, order_date, amount`. `ORDER BY name`.
-*(window: `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY order_date DESC)` = 1
-— the classic dedupe-to-latest pattern)*
+*(window: `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY order_date DESC)` = 1,
+the classic dedupe-to-latest pattern)*
 
 **q14.** From `sales`, compute each day's total revenue and its 3-day moving
 average (the current day and up to 2 previous days), rounded to 2 decimals.

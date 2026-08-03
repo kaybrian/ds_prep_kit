@@ -1,4 +1,4 @@
-"""Reference solutions — algorithms & data structures. Peek only after trying."""
+"""Reference solutions: algorithms & data structures. Peek only after trying."""
 
 from collections import Counter
 

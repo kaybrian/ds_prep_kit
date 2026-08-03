@@ -1,11 +1,12 @@
 """
-DS Prep Kit — HackerRank-style practice environment.
+Prep Kit web app.
 
     .venv/bin/streamlit run app.py
 
-Left pane: problem statement (+ schema for SQL). Right pane: code editor,
-Run tests, per-case PASS/FAIL with expected-vs-got, solution reveal.
-Progress autosaves to .progress.json.
+Flow: log in (or create an account), pick a career track, practice. The left
+pane shows the problem statement (plus schema for SQL), the right pane holds
+the editor, test results with expected next to yours, and the solution
+reveal. Accounts, career choice and progress live in data/prepkit.db.
 """
 
 import html
@@ -14,16 +15,34 @@ import subprocess
 import sys
 import time
 
+from streamlit import runtime
+
+if not runtime.exists():
+    print()
+    print("Prep Kit is a Streamlit app, so plain `python app.py` will not start it.")
+    print()
+    print("From the project folder run:")
+    print()
+    print("    streamlit run app.py")
+    print()
+    print("or, if you installed the requirements into the bundled virtual")
+    print("environment:")
+    print()
+    print("    .venv/bin/streamlit run app.py")
+    print()
+    print("Then open http://localhost:8501 in your browser.")
+    sys.exit(1)
+
 import pandas as pd
 import streamlit as st
 from streamlit_ace import st_ace
 
-import app_core as core
+from src import ROOT, auth, database, engine as core, tracks
 
-st.set_page_config(page_title="DS Prep Kit", page_icon="📊",
-                   layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Prep Kit", layout="wide",
+                   initial_sidebar_state="expanded")
 
-ACCENT = "#2ec866"  # hackerrank green
+ACCENT = "#2ec866"
 
 st.markdown(f"""
 <style>
@@ -45,20 +64,93 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
+database.init_db()
 
-# --------------------------------------------------------------------------- #
-# Data                                                                          #
-# --------------------------------------------------------------------------- #
+
+# Screen 1: log in or create an account
+
+def account_screen():
+    st.title("Prep Kit")
+    st.write("Practice for data science, machine learning and software "
+             "engineering interviews. Log in to keep your progress.")
+    login_tab, signup_tab = st.tabs(["Log in", "Create account"])
+
+    with login_tab:
+        with st.form("login"):
+            username = st.text_input("Username")
+            password = st.text_input("Password", type="password")
+            if st.form_submit_button("Log in", type="primary"):
+                user, err = auth.login(username, password)
+                if err:
+                    st.error(err)
+                else:
+                    st.session_state.user = user
+                    st.rerun()
+
+    with signup_tab:
+        with st.form("signup"):
+            username = st.text_input("Pick a username")
+            password = st.text_input("Pick a password", type="password")
+            confirm = st.text_input("Repeat the password", type="password")
+            if st.form_submit_button("Create account", type="primary"):
+                if password != confirm:
+                    st.error("The passwords do not match.")
+                else:
+                    user, err = auth.register(username, password)
+                    if err:
+                        st.error(err)
+                    else:
+                        st.session_state.user = user
+                        st.rerun()
+
+
+# Screen 2: pick a track for this session
+
+def track_screen(user):
+    st.title(f"Welcome, {user['username']}")
+    st.write("Pick a track for this session. Your choice is saved as your "
+             "career preference, and you can switch any time from the sidebar.")
+
+    ids = [t["id"] for t in tracks.TRACKS]
+    saved = user.get("career_track")
+    default = ids.index(saved) if saved in ids else 0
+    choice = st.radio(
+        "Track", ids, index=default,
+        format_func=lambda tid: tracks.get(tid)["label"],
+        captions=[t["blurb"] for t in tracks.TRACKS],
+    )
+    if st.button("Start practicing", type="primary"):
+        database.set_career_track(user["id"], choice)
+        st.session_state.user["career_track"] = choice
+        st.session_state.track = choice
+        st.rerun()
+
+
+if "user" not in st.session_state:
+    account_screen()
+    st.stop()
+
+USER = st.session_state.user
+
+if "track" not in st.session_state:
+    track_screen(USER)
+    st.stop()
+
+TRACK = tracks.get(st.session_state.track)
+
+
+# Problem data and per user progress
 
 @st.cache_data
 def registry():
     return core.build_registry()
 
-PROBLEMS = registry()
+ALL_PROBLEMS = registry()
+PROBLEMS = [p for p in ALL_PROBLEMS if p["section"] in TRACK["sections"]]
 BY_ID = {p["id"]: p for p in PROBLEMS}
 
 if "progress" not in st.session_state:
-    st.session_state.progress = core.load_progress()
+    st.session_state.progress = database.load_progress(USER["id"])
 PROGRESS = st.session_state.progress
 
 
@@ -68,7 +160,7 @@ def prog(pid):
 
 def set_saved(pid, **kw):
     prog(pid).update(kw)
-    core.save_progress(PROGRESS)
+    database.save_progress(USER["id"], pid, **kw)
 
 
 def status_icon(pid):
@@ -76,25 +168,36 @@ def status_icon(pid):
     return {"solved": "✅", "attempted": "🟡"}.get(s, "⚪")
 
 
-# --------------------------------------------------------------------------- #
-# Sidebar — section + problem picker, progress                                 #
-# --------------------------------------------------------------------------- #
+# Sidebar: account, track, section and problem picker
 
-st.sidebar.markdown(f"## 📊 DS Prep Kit")
+st.sidebar.markdown(f"## Prep Kit")
+st.sidebar.caption(f"{USER['username']} · {TRACK['label']}")
+
+a_col, b_col = st.sidebar.columns(2)
+if a_col.button("Switch track", use_container_width=True):
+    st.session_state.pop("track", None)
+    st.rerun()
+if b_col.button("Log out", use_container_width=True):
+    for key in ("user", "track", "progress"):
+        st.session_state.pop(key, None)
+    st.rerun()
+
 solved = sum(1 for p in PROBLEMS if prog(p["id"]).get("status") == "solved")
 st.sidebar.progress(solved / len(PROBLEMS), text=f"**{solved} / {len(PROBLEMS)} solved**")
 
+SECTIONS = [s for s in core.SECTIONS if s[0] in TRACK["sections"]]
+
 section_labels = []
-for sec_id, label, _kind in core.SECTIONS:
+for sec_id, label, _kind in SECTIONS:
     n = sum(1 for p in PROBLEMS if p["section"] == sec_id)
     k = sum(1 for p in PROBLEMS
             if p["section"] == sec_id and prog(p["id"]).get("status") == "solved")
     section_labels.append(f"{label}  ({k}/{n})")
 
-sec_idx = st.sidebar.radio("Topic", range(len(core.SECTIONS)),
+sec_idx = st.sidebar.radio("Topic", range(len(SECTIONS)),
                            format_func=lambda i: section_labels[i],
                            label_visibility="collapsed")
-sec_id, sec_label, sec_kind = core.SECTIONS[sec_idx]
+sec_id, sec_label, sec_kind = SECTIONS[sec_idx]
 sec_problems = [p for p in PROBLEMS if p["section"] == sec_id]
 
 st.sidebar.markdown("---")
@@ -106,19 +209,18 @@ pid = st.sidebar.radio(
 P = BY_ID[pid]
 
 st.sidebar.markdown("---")
-st.sidebar.caption("✅ solved 🟡 attempted ⚪ not started — code autosaves "
-                   "to `.progress.json`.")
+st.sidebar.caption("✅ solved 🟡 attempted ⚪ not started. Code autosaves "
+                   "to your account.")
 
 
-# --------------------------------------------------------------------------- #
-# Grading helpers                                                               #
-# --------------------------------------------------------------------------- #
+# Grading helpers
 
 def run_python_tests(problem, code):
     try:
         r = subprocess.run(
-            [sys.executable, "app_core.py", "grade_py", problem["section"], problem["fn"]],
-            input=code, capture_output=True, text=True, timeout=25, cwd=core.HERE,
+            [sys.executable, "-m", "src.engine", "grade_py",
+             problem["section"], problem["fn"]],
+            input=code, capture_output=True, text=True, timeout=25, cwd=ROOT,
         )
         if r.returncode != 0:
             return {"cases": [{"label": "grader", "status": "ERROR",
@@ -126,7 +228,7 @@ def run_python_tests(problem, code):
         return json.loads(r.stdout)
     except subprocess.TimeoutExpired:
         return {"cases": [{"label": "all cases", "status": "ERROR",
-                           "error": "Timed out after 25s — infinite loop?"}], "stdout": ""}
+                           "error": "Timed out after 25s. Infinite loop?"}], "stdout": ""}
 
 
 def grade(problem, code):
@@ -143,9 +245,7 @@ def grade(problem, code):
     return cases, stdout, all_pass, graded_fn
 
 
-# --------------------------------------------------------------------------- #
-# Main layout                                                                   #
-# --------------------------------------------------------------------------- #
+# Main layout
 
 left, right = st.columns([5, 7], gap="large")
 
@@ -165,12 +265,12 @@ with left:
                     unsafe_allow_html=True)
 
     if P["kind"] == "sql":
-        with st.expander("📋 Database schema & data"):
+        with st.expander("Database schema and data"):
             for tname, cols, rows in core.schema_tables(P["section"]):
                 st.markdown(f"**{tname}** ({len(rows)} rows)")
                 st.dataframe(pd.DataFrame(rows, columns=cols),
                              hide_index=True, height=min(38 + 35 * len(rows), 250))
-        with st.expander("🔍 Scratch query (explore the data)"):
+        with st.expander("Scratch query (explore the data)"):
             scratch = st.text_area("SQL", key=f"scratch_{P['section']}",
                                    placeholder="SELECT * FROM ...",
                                    label_visibility="collapsed", height=90)
@@ -182,10 +282,10 @@ with left:
                 except Exception as e:
                     st.error(f"SQL error: {e}")
 
-    with st.expander("💡 Reveal reference solution"):
-        if st.checkbox("Yes, show me — I've genuinely tried", key=f"peek_{pid}"):
+    with st.expander("Reveal reference solution"):
+        if st.checkbox("Yes, show me. I've genuinely tried.", key=f"peek_{pid}"):
             st.code(core.get_solution(P), language=P["language"])
-            st.caption("Redo it from scratch later — no peeking on the second pass.")
+            st.caption("Redo it from scratch later, no peeking on the second pass.")
 
 
 with right:
@@ -206,21 +306,22 @@ with right:
         set_saved(pid, code=code)
 
     b1, b2, _sp = st.columns([2, 2, 5])
-    run_clicked = b1.button("▶ Run tests", type="primary", key=f"run_{pid}",
+    run_clicked = b1.button("Run tests", type="primary", key=f"run_{pid}",
                             use_container_width=True)
-    if b2.button("↺ Reset", key=f"reset_{pid}", use_container_width=True):
+    if b2.button("Reset", key=f"reset_{pid}", use_container_width=True):
         prog(pid).pop("code", None)
         prog(pid).pop("status", None)
         st.session_state.pop(f"results_{pid}", None)
-        core.save_progress(PROGRESS)
+        database.clear_progress(USER["id"], pid)
         st.session_state[f"nonce_{pid}"] = nonce + 1
         st.rerun()
 
     if P["kind"] == "python":
-        st.caption("Graded on **results**, not names — call your function anything; "
-                   "it just has to return the right answers.")
+        st.caption("Graded on **results**, not names. Call your function "
+                   "anything; it just has to return the right answers.")
     else:
-        st.caption("Graded on **row values** — your column aliases don't have to match.")
+        st.caption("Graded on **row values**. Your column aliases don't have "
+                   "to match.")
 
     if run_clicked:
         with st.spinner("Running tests..."):
@@ -238,8 +339,8 @@ with right:
         n_pass = sum(1 for c in res["cases"] if c["status"] == "PASS")
         n_all = len(res["cases"])
         if res["all_pass"]:
-            st.success(f"**Accepted** — {n_pass}/{n_all} test cases passed "
-                       f"({res['secs']:.1f}s) 🎉")
+            st.success(f"**Accepted**: {n_pass}/{n_all} test cases passed "
+                       f"({res['secs']:.1f}s)")
         else:
             st.error(f"**{n_pass}/{n_all} test cases passed** ({res['secs']:.1f}s)")
         if res.get("graded_fn") and res["graded_fn"] != P.get("fn"):
@@ -248,11 +349,11 @@ with right:
         for c in res["cases"]:
             icon = {"PASS": "✅", "FAIL": "❌", "ERROR": "💥", "TODO": "⚪"}[c["status"]]
             with st.container(border=True):
-                st.markdown(f"{icon} **{c['label']}** — {c['status']}")
+                st.markdown(f"{icon} **{c['label']}**: {c['status']}")
                 if c["status"] == "ERROR":
                     st.code(c.get("error", ""), language="text")
                 elif c["status"] == "TODO":
-                    st.caption("Still raising NotImplementedError — write your solution.")
+                    st.caption("Still raising NotImplementedError. Write your solution.")
                 elif c["status"] == "FAIL":
                     if "expected_rows" in c:   # SQL: show tables side by side
                         e_col, g_col = st.columns(2)
@@ -272,5 +373,5 @@ with right:
                         st.code(c.get("got", ""), language="text")
 
         if res.get("stdout"):
-            with st.expander("🖨 Console output (your prints)"):
+            with st.expander("Console output (your prints)"):
                 st.code(res["stdout"], language="text")

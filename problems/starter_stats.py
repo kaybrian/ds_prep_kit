@@ -1,5 +1,5 @@
 """
-STATS & PROBABILITY  --  fill in each function, then run:  python run_tests.py
+STATS & PROBABILITY: fill in each function, then run  python run_tests.py
 
 The two simulation problems are graded with a tolerance, but to match closely
 follow the exact random procedure described in the docstring.

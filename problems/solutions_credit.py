@@ -177,7 +177,7 @@ def expected_loss(pd_, lgd, ead):
 
 
 def brier_score(y_true, probs):
-    """Mean squared error of predicted probabilities — calibration check."""
+    """Mean squared error of predicted probabilities, calibration check."""
     y = np.asarray(y_true, dtype=float)
     p = np.asarray(probs, dtype=float)
     return float(np.mean((p - y) ** 2))

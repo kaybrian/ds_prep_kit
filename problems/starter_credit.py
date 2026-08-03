@@ -1,7 +1,7 @@
 """
-CREDIT RISK & CUSTOMER ANALYTICS  --  fill in, then run:  python run_tests.py
+CREDIT RISK & CUSTOMER ANALYTICS: fill in, then run  python run_tests.py
 
-Model-evaluation metrics for imbalanced classifiers — credit scoring,
+Model-evaluation metrics for imbalanced classifiers, credit scoring,
 propensity, churn. Banking/fintech assessments probe these directly, and the
 concepts carry to any DS interview. Pure numpy/pandas.
 """
