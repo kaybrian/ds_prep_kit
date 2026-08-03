@@ -61,8 +61,6 @@ one line blurb and the list of section ids it covers. Section ids come from
 
 - Plain, direct language in statements and comments. Write for someone
   reading the problem for the first time.
-- No em dashes in code, comments or docs. Use commas, colons or a new
-  sentence.
 - Keep files under 500 lines. If a module grows past that, split it.
 - Solutions favor clarity over cleverness; they are teaching material.
 
